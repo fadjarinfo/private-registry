@@ -1,0 +1,14 @@
+{
+  "name": "private-registry",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "scripts": {
+    "release:local": "bun publish --registry http://127.0.0.1:8084 --scope @inem-libs"
+  },
+  "author":"RinduDendam <fadjar.info@gmail.com>"
+}

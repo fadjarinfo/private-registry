@@ -1,5 +1,5 @@
 // private-registry.js
-import { env, IS_BROWSER, IS_SERVER, IS_BUN } from "./env-detection.js";
+import { env, IS_BROWSER, IS_BUN, IS_SERVER } from "./env-detection.js";
 
 /**
  * Default options berdasarkan environment
@@ -57,7 +57,7 @@ const DEFAULT_OPTIONS = {
  * const registry = new PrivateRegistry("MyRegistry", true, { accessTTL: 60000 }); // TTL 1 menit, tapi default lainnya sesuai environment
  */
 function mergeEnvironmentOptions(userOptions = {}) {
-  const detectedEnv = env.type;
+  // const detectedEnv = env.type;
   let baseDefaults = DEFAULT_OPTIONS.common || {};
 
   // Pilih defaults berdasarkan environment
@@ -416,7 +416,7 @@ export class PrivateRegistry {
       this._weakAccessRefs?.delete(key);
     }
 
-    if (this.debug && keysToDelete.length > 0 && this.options.debug!=undefined && this.options.debug >= 2) {
+    if (this.debug && keysToDelete.length > 0 && this.options.debug!==undefined && this.options.debug >= 2) {
       console.log(
         `[${this.moduleName}] Cleaned up ${keysToDelete.length} access entries for instance ${instanceId}`,
       );
@@ -441,8 +441,8 @@ export class PrivateRegistry {
    * Dengan memastikan bahwa data yang disimpan adalah objek, kita bisa lebih mudah dalam mengontrol akses ke properti tertentu melalui proxy, dan juga mencegah penyimpanan data primitif yang mungkin tidak memerlukan kontrol akses yang sama. Shallow clone juga membantu mencegah mutasi langsung pada data yang disimpan, sehingga kita bisa lebih aman dalam mengelola data privat tanpa khawatir tentang perubahan yang tidak terduga dari luar registry.
    * Dengan membatasi data yang disimpan hanya untuk objek, kita juga bisa lebih efektif dalam menerapkan path restrictions pada akses data, karena kita tahu bahwa data tersebut memiliki struktur yang bisa diatur aksesnya dengan lebih granular melalui proxy. Ini membantu meningkatkan keamanan registry dengan memastikan bahwa hanya properti yang diizinkan yang dapat diakses oleh caller yang diberikan akses.
    * @param {Object} instance
-   * @param {Object} data - Data privat yang harus berupa objek (untuk keamanan dan kontrol akses yang lebih baik)  
-   * 
+   * @param {Object} data - Data privat yang harus berupa objek (untuk keamanan dan kontrol akses yang lebih baik)
+   *
    */
   setPrivate(instance, data) {
     if (!data || typeof data !== "object") {
@@ -513,7 +513,7 @@ export class PrivateRegistry {
       }
 
       // Check TTL untuk server environment
-      if (IS_SERVER && !accessInfo.isPermanent && this.options.accessTTL!=undefined && this.options.accessTTL > 0) {
+      if (IS_SERVER && !accessInfo.isPermanent && this.options.accessTTL!==undefined && this.options.accessTTL > 0) {
         const age = Date.now() - accessInfo.grantedAt;
         if (age > this.options.accessTTL) {
           // Access expired
@@ -544,7 +544,7 @@ export class PrivateRegistry {
    * Note: Di server environment, kita bisa memberikan opsi untuk membuat akses ini bersifat permanen (tanpa TTL) jika diperlukan, tapi secara default kita akan menerapkan TTL untuk mencegah akses yang tidak terkendali. Di browser, kita bisa mengizinkan akses tanpa TTL karena biasanya page reload sudah cukup untuk membersihkan memory, jadi kita fokus pada kemudahan penggunaan tanpa overhead tambahan dari tracking akses.
    * Dengan memberikan opsi allowedPaths, kita bisa meningkatkan keamanan dengan membatasi akses hanya ke properti tertentu dalam data privat, sehingga meskipun caller memiliki akses ke data, mereka hanya bisa mengakses bagian yang diizinkan dan tidak bisa melihat atau memodifikasi properti lain yang mungkin sensitif. Ini membantu mencegah kebocoran data yang tidak disengaja dan memberikan kontrol lebih granular atas apa yang bisa diakses oleh caller.
    * Dengan membatasi akses ke properti tertentu melalui allowedPaths, kita juga bisa mengurangi risiko eksploitasi jika ada celah  dalam aplikasi yang memungkinkan attacker untuk mendapatkan akses ke callerInstance. Dengan hanya memberikan akses ke properti yang benar-benar diperlukan, kita bisa meminimalkan potensi kerusakan jika akses tersebut disalahgunakan.
-   * 
+   *
    */
   allowCaller(targetInstance, callerInstance, allowedPaths = []) {
     const targetId = this._getInstanceId(targetInstance);
@@ -656,7 +656,7 @@ export class PrivateRegistry {
     };
 
     // Cleanup expired access
-    if (IS_SERVER && this.options.accessTTL!=undefined && this.options.accessTTL > 0) {
+    if (IS_SERVER && this.options.accessTTL!==undefined && this.options.accessTTL > 0) {
       stats.expiredAccess = this._cleanupExpiredAccess();
     }
 
@@ -669,7 +669,7 @@ export class PrivateRegistry {
     }
 
     // ✅ CRITICAL FIX: Enforce max entries limit HERE (not just in test)
-    if (this.options.maxAccessEntries!=undefined && this.accessControl.size > this.options.maxAccessEntries) {
+    if (this.options.maxAccessEntries!==undefined && this.accessControl.size > this.options.maxAccessEntries) {
       const cleaned = this._cleanupOldestAccessEntries();
       if (this.debug && cleaned > 0) {
         console.log(
@@ -813,7 +813,7 @@ export class PrivateRegistry {
    * @param {string[]} allowedPaths - Array of allowed property paths (e.g. ["secret", "config.apiKey"]) untuk membatasi akses hanya ke properti tertentu dalam data privat. Jika kosong, berarti akses penuh ke semua properti.
    * Note: Proxy ini dirancang untuk mencegah prototype pollution dengan memblokir akses ke properti berbahaya seperti __proto__, constructor, dan prototype. Selain itu, proxy ini juga memeriksa apakah path yang diakses diizinkan berdasarkan allowedPaths yang diberikan. Jika path tidak diizinkan, maka akses akan diblokir dengan melempar error. Dengan cara ini, kita bisa memberikan akses terbatas ke data privat tanpa membuka celah keamanan yang bisa dieksploitasi melalui prototype pollution atau akses tidak sah ke properti lain dalam data.
    * Dengan menggunakan proxy ini, kita bisa memberikan akses yang lebih granular ke data privat, sehingga caller hanya bisa mengakses properti yang benar-benar mereka butuhkan, dan tidak bisa melihat atau memodifikasi properti lain yang mungkin sensitif. Ini membantu meningkatkan keamanan registry dengan memastikan bahwa hanya properti yang diizinkan yang dapat diakses oleh caller yang diberikan akses.
-   * 
+   *
    */
   _createSecureProxy(targetData, allowedPaths) {
     if (!allowedPaths || allowedPaths.length === 0) {
@@ -823,7 +823,7 @@ export class PrivateRegistry {
     const whitelist = new Set(allowedPaths);
 
     const handler = {
-      /** 
+      /**
        * @param {Record<string, any>} target - The target object
        * @param {string} prop - The property name
        * @returns {*} The value of the property
@@ -878,9 +878,9 @@ export class PrivateRegistry {
         // Jika parent path diizinkan, return full object
         return value;
       },
-      
+
       /**
-       * 
+       *
        * @param {Record<string, any>} target - The target object
        * @param {string} prop - The property name
        * @param {*} value - The value to set
@@ -910,7 +910,7 @@ export class PrivateRegistry {
       },
       /**
        * @param {Record<string, any>} target - The target object
-       * @returns {string[]} An array of property names that are accessible 
+       * @returns {string[]} An array of property names that are accessible
        */
       ownKeys: (target) => {
         return Object.keys(target).filter((key) =>
@@ -1051,8 +1051,8 @@ const IS_DENO = typeof Deno !== "undefined";
 export {
   env,
   IS_BROWSER,
-  IS_SERVER,
   IS_BUN,
-  IS_NODE, // Sekarang aman
   IS_DENO, // Sekarang aman
+  IS_NODE, // Sekarang aman
+  IS_SERVER,
 };

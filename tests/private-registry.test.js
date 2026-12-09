@@ -6,13 +6,13 @@
  */
 
 import {
-  PrivateRegistry,
+  createPrivateInstance,
+  createPrivateSymbols,
   env,
   IS_BROWSER,
-  IS_SERVER,
   IS_BUN,
-  createPrivateSymbols,
-  createPrivateInstance,
+  IS_SERVER,
+  PrivateRegistry,
 } from "../private-registry.js";
 
 // ============================================================================

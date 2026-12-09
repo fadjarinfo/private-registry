@@ -1,4 +1,4 @@
-# 📚 PrivateRegistry v4.0.0 - Dokumentasi Lengkap
+# 📚 PrivateRegistry 
 
 ## 📖 Daftar Isi
 
@@ -17,7 +17,7 @@
 
 ## 🎯 Overview
 
-**PrivateRegistry** adalah library JavaScript/TypeScript untuk **manajemen data privat** dengan kontrol akses berlapis, menggunakan `WeakMap` untuk mencegah memory leaks. Dirancang untuk **isomorphic/universal** (browser & server) dengan auto-configuration berdasarkan environment.
+**PrivateRegistry** adalah library JavaScript untuk **manajemen data privat** dengan kontrol akses berlapis, menggunakan `WeakMap` untuk mencegah memory leaks. Dirancang untuk **isomorphic/universal** (browser & server) dengan auto-configuration berdasarkan environment.
 
 ### ✨ Version Highlights
 

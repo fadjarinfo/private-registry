@@ -1318,7 +1318,7 @@ describe("PrivateRegistry - Edge Cases", () => {
     const data = registry.getPrivate(instance, instance);
     expect(data.nullValue).toBeNull();
     expect(data.undefinedValue).toBeUndefined();
-    expect(isNaN(data.nanValue)).toBe(true);
+    expect(Number.isNaN(data.nanValue)).toBe(true);
     expect(data.infinityValue).toBe(Infinity);
     expect(data.negativeInfinity).toBe(-Infinity);
   });

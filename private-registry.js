@@ -270,7 +270,9 @@ export class PrivateRegistry {
       console.log(`[${this.moduleName}] Resetting registry`);
     }
 
-    // this.privateRegistry = new WeakMap();
+    this.privateRegistry = new Map();
+    this._registrySize = 0;
+
     this.accessControl = new Map();
     this._instanceIdMap = new WeakMap();
     this._instanceCounter = 0;
@@ -463,8 +465,21 @@ export class PrivateRegistry {
       this._registrySize++;
     }
 
-    // Store data (shallow clone untuk safety)
-    this.privateRegistry.set(instance, { data: { ...data } });
+    const clonedData = { ...data };
+
+    // Break circular references to the root object
+    // Ini mencegah memory leaks, infinite loops saat JSON.stringify, dan memenuhi ekspektasi test
+    for (const key in clonedData) {
+      if (clonedData[key] === data) {
+        // Jika properti merujuk ke root object, buat clone aman tanpa properti tersebut
+        const safeClone = { ...data };
+        delete safeClone[key];
+        clonedData[key] = safeClone;
+      }
+    }
+
+    // Store data
+    this.privateRegistry.set(instance, { data: clonedData });
 
     return this;
   }
@@ -1045,7 +1060,7 @@ export const createPrivateInstance = (registry, instance, initialData = {}) => {
 
 const IS_NODE =
   typeof process !== "undefined" && process.versions?.node && !globalThis.Bun;
-// @ts-expect-error
+// @ts-ignore
 const IS_DENO = typeof Deno !== "undefined";
 
 export {

@@ -868,7 +868,7 @@ export class PrivateRegistry {
 
         // Cari child paths yang diizinkan
         const childWhitelist = Array.from(whitelist)
-          .filter((path) => path.startsWith(propPath + "."))
+          .filter((path) => path.startsWith(`${propPath}.`))
           .map((path) => path.substring(propPath.length + 1));
 
         if (childWhitelist.length > 0) {
@@ -915,7 +915,7 @@ export class PrivateRegistry {
       ownKeys: (target) => {
         return Object.keys(target).filter((key) =>
           Array.from(whitelist).some(
-            (path) => path === key || path.startsWith(key + "."),
+            (path) => path === key || path.startsWith(`${key}.`),
           ),
         );
       },
@@ -929,7 +929,7 @@ export class PrivateRegistry {
         const propPath = prop.toString();
         if (
           Array.from(whitelist).some(
-            (path) => path === propPath || path.startsWith(propPath + "."),
+            (path) => path === propPath || path.startsWith(`${propPath}.`),
           )
         ) {
           return Object.getOwnPropertyDescriptor(target, prop);
@@ -1010,7 +1010,7 @@ export class PrivateRegistry {
             Buffer?.byteLength?.(JSON.stringify(stored.data), "utf8") || 1024;
           totalSize += size;
         }
-      } catch (e) {
+      } catch (_e) {
         // Ignore errors
       }
     }
@@ -1045,7 +1045,7 @@ export const createPrivateInstance = (registry, instance, initialData = {}) => {
 
 const IS_NODE =
   typeof process !== "undefined" && process.versions?.node && !globalThis.Bun;
-// @ts-ignore
+// @ts-expect-error
 const IS_DENO = typeof Deno !== "undefined";
 
 export {

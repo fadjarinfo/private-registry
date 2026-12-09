@@ -1,6 +1,6 @@
 {
   "name": "private-registry",
-  "version": "1.0.2",
+  "version": "4.0.0",
   "type":"module",
   "main":"./private-registry.js",
   "module":"./private-registry.js",
